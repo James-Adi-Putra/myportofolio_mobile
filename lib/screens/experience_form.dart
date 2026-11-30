@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:provider/provider.dart';
 
 class ExperienceFormPage extends StatefulWidget {
   const ExperienceFormPage({super.key});
@@ -16,16 +22,133 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
   String _description = "";
   String _thumbnail = "";
   DateTime? _endedAt;
+  bool _isSubmitting = false;
 
-  final List<String> _categories = [
-    'Internship',
-    'Research',
-    'Volunteer',
-    'Part-Time',
-    'Full-Time',
-    'Freelance',
-    'Organization',
-  ];
+  final Map<String, String> _categories = {
+    'internship': 'Internship',
+    'research': 'Research',
+    'volunteer': 'Volunteer',
+    'part_time': 'Part-Time',
+    'full_time': 'Full-Time',
+    'freelance': 'Freelance',
+    'organization': 'Organization',
+  };
+
+  String? get _formattedEndedAt {
+    if (_endedAt == null) return null;
+    final year = _endedAt!.year.toString();
+    final month = _endedAt!.month.toString().padLeft(2, '0');
+    final day = _endedAt!.day.toString().padLeft(2, '0');
+    return '$year-$month-$day';
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final loggedIn = await ensureLoggedIn(context);
+    if (!mounted || !loggedIn) return;
+
+    final token = context.read<AuthState>().token;
+    if (token == null) return;
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    final newExperience = Experience(
+      title: _title.trim(),
+      category: _category,
+      description: _description.trim(),
+      thumbnail: _thumbnail.trim(),
+      endedAt: _formattedEndedAt,
+    );
+
+    try {
+      final createdExperience = await context
+          .read<ApiClient>()
+          .createExperience(newExperience, token: token);
+
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: const Text('Pengalaman berhasil ditambahkan!'),
+            content: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Judul: ${createdExperience.title}'),
+                  Text('Kategori: ${createdExperience.category}'),
+                  Text('Deskripsi: ${createdExperience.description}'),
+                  Text(
+                    'Thumbnail: ${createdExperience.thumbnail.isEmpty ? "(Kosong)" : createdExperience.thumbnail}',
+                  ),
+                  Text(
+                    createdExperience.endedAt == null ||
+                            createdExperience.endedAt!.isEmpty
+                        ? 'Tanggal Selesai: Masih Berlangsung (Ongoing)'
+                        : 'Tanggal Selesai: ${createdExperience.endedAt}',
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                child: const Text('OK'),
+                onPressed: () {
+                  Navigator.pop(context);
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ExperienceListScreen(),
+                    ),
+                  );
+                },
+              ),
+            ],
+          );
+        },
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.statusCode == 401) {
+        await context.read<AuthState>().logout();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sesi telah berakhir (401). Silakan login ulang.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        await ensureLoggedIn(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Gagal menyimpan pengalaman (${e.statusCode}): ${e.message}',
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Terjadi kesalahan: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,14 +204,14 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                     ),
                   ),
                   initialValue: _category,
-                  items: _categories
-                      .map(
-                        (category) => DropdownMenuItem(
-                          value: category,
-                          child: Text(category),
-                        ),
-                      )
-                      .toList(),
+                  items: _categories.entries
+                    .map(
+                      (entry) => DropdownMenuItem(
+                        value: entry.key,       // dikirim ke Django: 'organization'
+                        child: Text(entry.value), // ditampilkan: 'Organization'
+                      ),
+                    )
+                    .toList(),
                   onChanged: (String? newValue) {
                     setState(() {
                       _category = newValue!;
@@ -202,54 +325,20 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                     style: ButtonStyle(
                       backgroundColor: WidgetStateProperty.all(Colors.indigo),
                     ),
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        showDialog(
-                          context: context,
-                          builder: (context) {
-                            return AlertDialog(
-                              title: const Text(
-                                'Pengalaman berhasil ditambahkan!',
-                              ),
-                              content: SingleChildScrollView(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Judul: $_title'),
-                                    Text('Kategori: $_category'),
-                                    Text('Deskripsi: $_description'),
-                                    Text(
-                                      'Thumbnail: ${_thumbnail.isEmpty ? "(Kosong)" : _thumbnail}',
-                                    ),
-                                    Text(
-                                      _endedAt == null
-                                          ? 'Tanggal Selesai: Masih Berlangsung (Ongoing)'
-                                          : 'Tanggal Selesai: ${_endedAt!.year}-${_endedAt!.month.toString().padLeft(2, '0')}-${_endedAt!.day.toString().padLeft(2, '0')}',
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              actions: [
-                                TextButton(
-                                  child: const Text('OK'),
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                    _formKey.currentState!.reset();
-                                    setState(() {
-                                      _endedAt = null;
-                                    });
-                                  },
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      }
-                    },
-                    child: const Text(
-                      "Save",
-                      style: TextStyle(color: Colors.white),
-                    ),
+                    onPressed: _isSubmitting ? null : _submit,
+                    child: _isSubmitting
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text(
+                            "Save",
+                            style: TextStyle(color: Colors.white),
+                          ),
                   ),
                 ),
               ),
