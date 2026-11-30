@@ -93,7 +93,8 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
               itemCount: experiences.length,
               itemBuilder: (context, index) {
                 final experience = experiences[index];
-                final statusText = (experience.endedAt != null &&
+                final statusText =
+                    (experience.endedAt != null &&
                         experience.endedAt!.isNotEmpty)
                     ? '${experience.category} • Ended ${experience.endedAt}'
                     : '${experience.category} • Ongoing';
@@ -132,9 +133,8 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => ExperienceDetailScreen(
-                            experience: experience,
-                          ),
+                          builder: (context) =>
+                              ExperienceDetailScreen(experience: experience),
                         ),
                       );
                     },

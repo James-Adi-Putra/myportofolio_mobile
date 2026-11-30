@@ -205,13 +205,15 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                   ),
                   initialValue: _category,
                   items: _categories.entries
-                    .map(
-                      (entry) => DropdownMenuItem(
-                        value: entry.key,       // dikirim ke Django: 'organization'
-                        child: Text(entry.value), // ditampilkan: 'Organization'
-                      ),
-                    )
-                    .toList(),
+                      .map(
+                        (entry) => DropdownMenuItem(
+                          value: entry.key, // dikirim ke Django: 'organization'
+                          child: Text(
+                            entry.value,
+                          ), // ditampilkan: 'Organization'
+                        ),
+                      )
+                      .toList(),
                   onChanged: (String? newValue) {
                     setState(() {
                       _category = newValue!;
