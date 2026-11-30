@@ -9,7 +9,7 @@ import 'package:myportofolio_mobile/services/api_client.dart';
 
 void main() {
   // Helpers
-  Map<String, dynamic> _fakeExperience({String id = 'exp-001'}) => {
+  Map<String, dynamic> fakeExperience({String id = 'exp-001'}) => {
     'id': id,
     'title': 'Ketua Yearbook SMA',
     'category': 'organization',
@@ -23,7 +23,7 @@ void main() {
     'starred_by_names': 'james',
   };
 
-  Map<String, dynamic> _fakeProject({String id = 'proj-001'}) => {
+  Map<String, dynamic> fakeProject({String id = 'proj-001'}) => {
     'id': id,
     'title': 'My Portfolio Web',
     'description': 'Proyek portofolio Django.',
@@ -38,7 +38,7 @@ void main() {
       final client = ApiClient(
         client: MockClient(
           (_) async => http.Response(
-            jsonEncode([_fakeExperience(), _fakeExperience(id: 'exp-002')]),
+            jsonEncode([fakeExperience(), fakeExperience(id: 'exp-002')]),
             200,
           ),
         ),
@@ -95,7 +95,7 @@ void main() {
         client: MockClient((request) async {
           // Pastikan Authorization header dikirim
           expect(request.headers['Authorization'], 'Token my-test-token');
-          return http.Response(jsonEncode(_fakeExperience()), 201);
+          return http.Response(jsonEncode(fakeExperience()), 201);
         }),
         baseUrl: 'http://localhost',
       );
@@ -139,7 +139,7 @@ void main() {
     test('returns list of Project on 200', () async {
       final client = ApiClient(
         client: MockClient(
-          (_) async => http.Response(jsonEncode([_fakeProject()]), 200),
+          (_) async => http.Response(jsonEncode([fakeProject()]), 200),
         ),
         baseUrl: 'http://localhost',
       );
