@@ -18,7 +18,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
   final _formKey = GlobalKey<FormState>();
 
   String _title = "";
-  String _category = "Organization";
+  String _category = "organization";
   String _description = "";
   String _thumbnail = "";
   DateTime? _endedAt;

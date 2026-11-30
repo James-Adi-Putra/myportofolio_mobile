@@ -1,22 +1,5 @@
 # myportofolio_mobile
 
-A new Flutter project.
-
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-
-
 ### Tugas 7
 1. Widget tree adalah susunan semua widget di aplikasi Flutter yang berbentuk pohon, dengan satu root di atas. Widget yang membungkus widget lain disebut parent, dan yang dibungkus disebut child. Parent mengatur posisi dan memberi data ke child, dan kalau state berubah, widget itu beserta child-nya dibangun ulang. Di proyek ini, MaterialApp membungkus MyHomePage, yang mengembalikan Scaffold berisi AppBar dan body dengan Column yang menampung InfoCard dan ItemCard.
 2. MaterialApp sebagai root aplikasi, Scaffold sebagai kerangka halaman, AppBar sebagai bar judul, Text untuk teks, Icon untuk ikon, Padding untuk jarak, Column dan Row untuk menyusun widget secara vertikal dan horizontal, Center untuk menengahkan, SizedBox untuk jarak kosong, Container untuk mengatur lebar dan padding, GridView.count untuk kisi tombol tiga kolom, Card untuk kartu info, Material untuk latar berwarna ItemCard, dan InkWell agar kartu bisa ditekan. Selain itu ada widget buatan sendiri, yaitu MyHomePage, InfoCard, dan ItemCard. Untuk notifikasi dipakai library fluttertoast, yang bukan widget bawaan.
