@@ -1,4 +1,40 @@
+[![CI](https://github.com/James-Adi-Putra/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/James-Adi-Putra/myportofolio_mobile/actions/workflows/main.yaml)
+
 # myportofolio_mobile
+
+Aplikasi mobile Flutter untuk portofolio pribadi yang terintegrasi dengan backend Django REST Framework (`myportofolio`).
+
+## Backend & Integrasi API
+- **Repositori Backend Django:** [https://github.com/James-Adi-Putra/myportofolio](https://github.com/James-Adi-Putra/myportofolio)
+- **Endpoint Utama:**
+  - `GET /api/v1/projects/` (Publik) & `POST /api/v1/projects/` (Terautentikasi Token)
+  - `GET /api/v1/experience/` (Publik) & `POST /api/v1/experience/` (Terautentikasi Token)
+  - `POST /api/v1/auth/token/` & `POST /api/v1/auth/logout/`
+
+## Setup & Cara Menjalankan
+1. **Install dependencies:**
+   ```bash
+   flutter pub get
+   ```
+2. **Generate file JSON serialization (`*.g.dart`):**
+   ```bash
+   dart run build_runner build --delete-conflicting-outputs
+   ```
+3. **Jalankan aplikasi:**
+   - **Android Emulator** (default menggunakan `http://10.0.2.2:8000`):
+     ```bash
+     flutter run
+     ```
+   - **Chrome / Web** atau **Custom Backend URL** (gunakan `--dart-define=API_BASE_URL`):
+     ```bash
+     flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+     ```
+   - **Build Release APK:**
+     ```bash
+     flutter build apk --release --dart-define=API_BASE_URL=https://<url-backend-deploy>
+     ```
+
+---
 
 ### Tugas 7
 1. Widget tree adalah susunan semua widget di aplikasi Flutter yang berbentuk pohon, dengan satu root di atas. Widget yang membungkus widget lain disebut parent, dan yang dibungkus disebut child. Parent mengatur posisi dan memberi data ke child, dan kalau state berubah, widget itu beserta child-nya dibangun ulang. Di proyek ini, MaterialApp membungkus MyHomePage, yang mengembalikan Scaffold berisi AppBar dan body dengan Column yang menampung InfoCard dan ItemCard.
@@ -25,7 +61,7 @@ Saya menggunakan Claude sebagai bantuan dalam beberapa bagian tugas ini, dengan 
 ## Refleksi Proses
 Tugas 07 membuat saya paham bahwa Flutter menyusun tampilan dari widget yang bersarang, dan bahwa memecahnya menjadi komponen yang bisa dipakai ulang seperti InfoCard dan ItemCard membuat kode lebih rapi. dan beberapa error saat di environment mengajarkan saya bagaimana jika terjadi situasi serupa kedepannya saat terjadi error di laptopku. Tugas 08 progresnya cukup lancar karena ada penjelasan cara bagaimana mengganti warna
 
-
+---
 
 ### Tugas 8
 1. Navigator.push() menambahkan halaman baru ke stack navigasi sehingga tombol Back pada perangkat atau Navigator.pop() dapat kembali ke halaman sebelumnya. Navigator.pushReplacement() menambahkan halaman baru sekaligus menggantikan halaman yang sedang aktif, sehingga tidak ada halaman lama di stack dan tombol Back tidak akan kembali ke halaman yang digantikan. Navigator.pop() mengeluarkan halaman teratas dari stack dan kembali ke halaman di bawahnya. Kami menggunakan Navigator.push() pada kartu aksi di halaman utama untuk membuka formulir sehingga pengguna dapat kembali dengan menekan tombol Back. Kami juga menggunakan Navigator.pushReplacement() di drawer untuk mengubah halaman yang sedang ditampilkan dengan MyHomePage, sehingga pengguna tidak akan kembali ke halaman formulir yang telah dibuka sebelumnya ketika mereka menekan tombol Back
@@ -48,3 +84,29 @@ Saya menggunakan Claude sebagai bantuan dalam beberapa bagian tugas ini, dengan 
 
 ## Refleksi Proses
 Tugas 8 memberikan pemahaman bagi saya mengenai manajemen routing stack di Flutter (push, pushReplacement, pop) serta pengelolaan form interaktif menggunakan GlobalKey<FormState>
+
+
+
+### Tugas 9
+1. @JsonSerializable(fieldRename: FieldRename.snake) otomatis mengonversi nama field camelCase di Dart (endedAt, starCount) ke snake_case di Django (ended_at, star_count), sehingga mencegah typo key yang rawan terjadi pada Map<String, dynamic> mentah. @JsonKey(includeToJson: false) memastikan field read-only seperti id, categoryDisplay, dan starCount tidak ikut terkirim saat POST. Bug yang dicegah pada model Experience adalah salah nama key, misalnya "endedAt" alih-alih "ended_at", yang membuat data tidak terbaca oleh serializer DRF. Pendekatan ini juga mencegah field read-only ikut terkirim dan ditolak server.
+2. build() bisa dipanggil berulang kali setiap rebuild. Jika Future dibuat di sana, request HTTP akan terkirim terus-menerus. Karena itu Future diinisialisasi sekali di initState() dan hanya diperbarui lewat _reload(). ApiClient melempar ApiException (berisi statusCode dan message) alih-alih mengembalikan null agar UI bisa membedakan jenis error, misalnya 401 untuk login ulang dan 400 untuk menampilkan pesan lewat SnackBar.
+3. SessionAuthentication menyimpan status login di server melalui cookie session dan memerlukan CSRF token, sehingga cocok untuk browser. TokenAuthentication bersifat stateless: klien mengirim header Authorization: Token <key> pada setiap request. myportfolio_mobile memakai token karena aplikasi Flutter tidak mengelola cookie dan CSRF seperti browser. SessionAuthentication tetap aktif agar web portofolio dan Django Admin tetap bisa digunakan lewat browser.
+4. Job build (very_good_workflows) menjalankan pengecekan format (dart format), analisis statis (flutter analyze), dan pengujian (flutter test). Jika job tersebut lulus, job build_apk menjalankan flutter pub get dan build_runner, membangun APK release, lalu mengunggahnya sebagai artefak app-release-apk. File *.g.dart dimasukkan ke .gitignore agar repositori bersih dari file hasil generate yang rawan konflik. CI tetap bisa memakainya karena menjalankan dart run build_runner build --delete-conflicting-outputs sebelum analisis dan build.
+
+## Strategi Prompting (Tugas 9)
+Saya mengirimkan potongan kode yang sudah ada (seperti serializer Django dan model `Project` sebagai referensi), pesan error aktual dari Flutter Web/Emulator, serta hasil respons JSON langsung dari API Django agar AI dapat menganalisis perbedaan nama field, URL endpoint, dan format data secara akurat sebelum diterapkan.
+
+## AI Disclosure (Tugas 9)
+Saya menggunakan AI gemini sebagai asisten dalam menyelesaikan tugas 9 dengan tinjauan kritis:
+1. Membantu merancang integrasi `ExperienceListScreen`, `ExperienceDetailScreen`, dan refactor autentikasi token pada `ExperienceFormPage`.
+2. Membantu mendiagnosis error *fetch* akibat perbedaan URL singular (`/api/v1/experience/`) dan kebutuhan `--dart-define=API_BASE_URL=http://localhost:8000` saat dijalankan di Chrome.
+3. AI sempat menyarankan menggunakan `Image.network` untuk thumbnail, namun setelah saya uji langsung pada data JSON dari Django, ternyata seluruh thumbnail menggunakan format `.svg` sehingga perlu saya sesuaikan sendiri menggunakan package `flutter_svg`.
+4. Memastikan model `Experience` tetap mengikuti pola *hybrid* (`@JsonSerializable` + manual `fromJson`) dan nilai kategori dropdown menggunakan *lowercase* sesuai `EXPERIENCE_CHOICES` di backend Django.
+
+## Bagian yang Saya Kerjakan Sendiri
+1. Memastikan konsistensi struktur endpoint Django (`/api/v1/experience/`) dengan `ApiClient` di Flutter.
+2. Menguji integrasi secara langsung (GET list, detail SVG, dan POST terautentikasi dengan token) serta menjalankan `dart run build_runner build --delete-conflicting-outputs`.
+3. Memperbaiki konfigurasi Android Gradle Plugin & `compileSdk` serta memantau workflow GitHub Actions hingga `build` dan `build_apk` berhasil menghasilkan artefak APK.
+
+## Refleksi Proses
+Tugas 9 memberikan pemahaman bagi saya cara menghubungkan backend django ke flutter jadi saya bisa menggunakan backend django ke flutter mengubah website portfolio bisa tampil juga dalam versi mobile
